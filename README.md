@@ -27,3 +27,19 @@ End-to-end governed data platform on Google Cloud:
 - **PII & Encryption:** Keyed `HMAC-SHA256` token (`pii-tokenization-key` in Secret Manager); raw PII never leaves `raw/` except into `pii_vault` protected by Data Catalog Policy Tags (`restricted_pii`) and Data Access audit logs. At enterprise scale, GCS/BQ default Google-managed encryption can be swapped to CMEK (`Cloud KMS`) per bucket/dataset without pipeline changes.
 - **At 100x Scale:** Replace embedded SQLite in `orders-api` with Cloud SQL/Spanner, switch ephemeral single-node Dataproc to autoscaling Dataproc Serverless + Iceberg/BigLake, and stream `orders` via Pub/Sub + Dataflow into BigQuery Storage Write API.
 - **Actual GCP Spend:** <$2 USD on Free Trial credit (scale-to-zero Cloud Run, single-node ephemeral Dataproc, BigQuery free tier, and `e2-medium` Airflow VM).
+
+## Architecture Diagram
+```mermaid
+flowchart LR
+  API["orders-api / file-generator (Cloud Run)"] --> GCS1["GCS landing / raw"]
+  GCS1 --> EXT["orders-extractor (Cloud Run Job)"]
+  EXT --> SPK["PySpark (Dataproc)"]
+  SPK --> GCS2["GCS processed / quarantine"]
+  GCS2 --> BQ["BigQuery (staging -> curated SCD2 -> marts + pii_vault)"]
+  BQ --> SRV["status-api / pii-lookup (Cloud Run)"]
+  AF["Airflow (GCE Docker)"] -.-> EXT & SPK & BQ
+```
+
+## Assumptions & Known Limitations
+- **Assumptions:** Upstream `orders-api` timestamps are UTC; daily batch cut-off is 06:00 UTC with a 6-hour reconciliation grace window; `CUST-000001` skew (~5%) fits salted + broadcast joins.
+- **Known Limitations:** `orders-api` uses embedded SQLite with GCS-persisted mutations to stay near $0 instead of Cloud SQL; Airflow runs single-node LocalExecutor on GCE rather than Cloud Composer to meet the <20-minute re-deploy constraint; `pii-lookup` IAM uses service-account impersonation in the sandbox project (mapped to Google Groups in enterprise IAM).
