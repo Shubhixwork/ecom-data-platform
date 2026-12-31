@@ -288,7 +288,7 @@ def main():
     page_size = int(os.environ.get("PAGE_SIZE", "500"))
     fail_after_page = int(os.environ.get("FAIL_AFTER_PAGE", "0"))
     orders_api_url = os.environ["ORDERS_API_URL"]
-    api_token = os.environ["API_TOKEN"]
+    api_token = os.environ["API_TOKEN"].strip()
 
     backfill_start = os.environ.get("BACKFILL_START_DATE")
     backfill_end = os.environ.get("BACKFILL_END_DATE")

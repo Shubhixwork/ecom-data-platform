@@ -38,7 +38,7 @@ logger.handlers = [handler]
 
 # --- Config ---
 DB_PATH = os.environ.get("DB_PATH", "/app/orders.db")
-API_TOKEN = os.environ.get("API_TOKEN", "dev-local-token")
+API_TOKEN = os.environ.get("API_TOKEN", "dev-local-token").strip()
 ARTIFACTS_BUCKET = os.environ.get("ARTIFACTS_BUCKET", "")
 MUTATIONS_BLOB = "state/order_mutations.json"
 

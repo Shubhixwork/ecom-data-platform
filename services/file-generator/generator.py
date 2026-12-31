@@ -29,7 +29,7 @@ logger.handlers = [handler]
 
 LANDING_BUCKET = os.environ["LANDING_BUCKET"]
 ORDERS_API_URL = os.environ.get("ORDERS_API_URL", "").rstrip("/")
-API_TOKEN = os.environ.get("API_TOKEN", "")
+API_TOKEN = os.environ.get("API_TOKEN", "").strip()
 TARGET_DATE = os.environ.get("TARGET_DATE") or (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%d")
 CORRECTION_DAYS = [int(x) for x in os.environ.get("CORRECTION_DAYS", "1,4").split(",") if x.strip()]
 MALFORMED_RATE = float(os.environ.get("MALFORMED_RATE", "0.0005"))
