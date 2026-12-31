@@ -1,0 +1,17 @@
+source: orders
+format: jsonl
+owner: data-engineering
+frequency: hourly
+cutoff_utc: "00:45"
+primary_key: [order_id]
+schema:
+  - {name: order_id, type: string, nullable: false}
+  - {name: customer_id, type: string, nullable: false}
+  - {name: order_status, type: string, nullable: false, allowed_values: [placed, completed, cancelled, refunded]}
+  - {name: order_total, type: float, nullable: false, min: 0.0}
+  - {name: currency, type: string, nullable: false, allowed_values: [USD, EUR, GBP, INR]}
+  - {name: created_at, type: timestamp, nullable: false}
+  - {name: updated_at, type: timestamp, nullable: false}
+dq_rules:
+  max_quarantine_ratio: 0.01
+  unique_key: [order_id]

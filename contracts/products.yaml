@@ -1,0 +1,15 @@
+source: products
+format: csv
+owner: catalog-team
+frequency: weekly
+cutoff_utc: "06:00"
+primary_key: [product_id]
+schema:
+  - {name: product_id, type: string, nullable: false}
+  - {name: product_name, type: string, nullable: false}
+  - {name: category, type: string, nullable: false}
+  - {name: list_price, type: float, nullable: false, min: 0.0}
+  - {name: updated_at, type: timestamp, nullable: false}
+dq_rules:
+  max_quarantine_ratio: 0.01
+  require_success_marker: true

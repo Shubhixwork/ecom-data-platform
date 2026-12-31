@@ -1,0 +1,21 @@
+source: customers
+format: csv
+owner: customer-ops
+frequency: daily
+cutoff_utc: "06:00"
+primary_key: [customer_id]
+allow_additive_columns: true
+pii_columns: [name, email, phone, address]
+schema:
+  - {name: customer_id, type: string, nullable: false}
+  - {name: name, type: string, nullable: false}
+  - {name: email, type: string, nullable: false}
+  - {name: phone, type: string, nullable: false}
+  - {name: address, type: string, nullable: false}
+  - {name: region, type: string, nullable: false, allowed_values: [US, EU, UK, IN]}
+  - {name: segment, type: string, nullable: false, allowed_values: [retail, smb, enterprise]}
+  - {name: marketing_consent, type: string, nullable: false, allowed_values: [Y, N]}
+  - {name: updated_at, type: timestamp, nullable: false}
+dq_rules:
+  max_quarantine_ratio: 0.01
+  require_success_marker: true

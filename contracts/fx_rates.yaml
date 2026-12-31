@@ -1,0 +1,13 @@
+source: fx_rates
+format: json
+owner: finance-ops
+frequency: daily
+cutoff_utc: "06:00"
+primary_key: [date]
+schema:
+  - {name: date, type: date, nullable: false}
+  - {name: base, type: string, nullable: false, allowed_values: [USD]}
+  - {name: rates_to_usd, type: object, nullable: false}
+dq_rules:
+  require_currencies: [USD, EUR, GBP, INR]
+  require_success_marker: true

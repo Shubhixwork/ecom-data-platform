@@ -1,0 +1,16 @@
+source: order_items
+format: csv
+owner: data-engineering
+frequency: daily
+cutoff_utc: "06:00"
+primary_key: [order_id, item_id]
+schema:
+  - {name: order_id, type: string, nullable: false}
+  - {name: item_id, type: string, nullable: false}
+  - {name: product_id, type: string, nullable: false}
+  - {name: quantity, type: int, nullable: false, min: 1}
+  - {name: unit_price, type: float, nullable: false, min: 0.0}
+  - {name: updated_at, type: timestamp, nullable: false}
+dq_rules:
+  max_quarantine_ratio: 0.01
+  require_success_marker: true
