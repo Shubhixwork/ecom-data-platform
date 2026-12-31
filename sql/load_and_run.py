@@ -27,7 +27,7 @@ def load_parquet_prefix(
         hive_opts = bigquery.HivePartitioningOptions()
         hive_opts.mode = "AUTO"
         hive_opts.source_uri_prefix = hive_prefix
-        cfg.hive_partitioning_options = hive_opts
+        cfg.hive_partitioning = hive_opts
 
     print(f"Loading {len(uris)} parquet file(s) from gs://{bucket_name}/{prefix} -> {table_id}")
     bq.load_table_from_uri(uris, table_id, job_config=cfg).result()
@@ -71,7 +71,7 @@ def main():
     p.add_argument("--force-status", default="")
     args = p.parse_args()
 
-    bq = bigquery.Client(project=args.project_id)
+    bq = bigquery.Client(project=args.project_id, location="us-central1")
     sc = storage.Client(project=args.project_id)
     proc_b = f"{args.project_id}-processed"
     raw_b = f"{args.project_id}-raw"
