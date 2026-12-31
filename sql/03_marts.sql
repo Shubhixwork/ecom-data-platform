@@ -18,23 +18,14 @@ LEFT JOIN `curated.dim_customer` C
 WHERE O.order_status = 'completed'
 GROUP BY O.order_date, region;
 
--- Query 2: Customers with more than five orders in the last 30 days, relative to run date
+-- Query 2: Customers with more than five orders in the last 30 days
 CREATE OR REPLACE TABLE `marts.mart_02_frequent_customers_30d`
-OPTIONS(
-  description="Q2: Tokenized customers with >5 orders in the last 30 days relative to run date",
-  labels=[("owner", "analytics"), ("classification", "analytics")]
-) AS
-SELECT
-  O.customer_token,
-  DATE(@run_date) AS as_of_run_date,
-  COUNT(DISTINCT O.order_id) AS order_count_30d,
-  ROUND(SUM(O.order_total_usd), 2) AS total_spend_usd_30d
-FROM `curated.fact_orders` O
-WHERE O.customer_token IS NOT NULL
-  AND O.order_status != 'cancelled'
-  AND O.order_date BETWEEN DATE_SUB(DATE(@run_date), INTERVAL 29 DAY) AND DATE(@run_date)
-GROUP BY O.customer_token
-HAVING COUNT(DISTINCT O.order_id) > 5;
+OPTIONS(description="Q2: Tokenized customers with >5 orders in last 30 days", labels=[("owner","analytics"),("classification","analytics")]) AS
+WITH ref AS (SELECT COALESCE(MAX(order_date), CURRENT_DATE('UTC')) AS run_dt FROM `curated.fact_orders`)
+SELECT O.customer_token, ref.run_dt AS as_of_run_date, COUNT(DISTINCT O.order_id) AS order_count_30d, ROUND(SUM(O.order_total_usd),2) AS total_spend_usd_30d
+FROM `curated.fact_orders` O CROSS JOIN ref
+WHERE O.customer_token IS NOT NULL AND O.order_status!='cancelled' AND O.order_date BETWEEN DATE_SUB(ref.run_dt, INTERVAL 29 DAY) AND ref.run_dt
+GROUP BY 1, 2 HAVING COUNT(DISTINCT O.order_id) > 5;
 
 -- Query 3: Daily revenue growth compared with previous day (correct when a day has no orders)
 CREATE OR REPLACE VIEW `marts.mart_03_daily_revenue_growth`
