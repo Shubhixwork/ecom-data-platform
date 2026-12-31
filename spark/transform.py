@@ -219,7 +219,7 @@ def enrich_and_reconcile(
     latest_fx = (
         fx_flat.withColumn("_rn", F.row_number().over(Window.partitionBy("fx_currency").orderBy(F.col("fx_date").desc())))
         .filter(F.col("_rn") == 1)
-        .select(F.col("fx_currency"), F.col("rate_to_usd").alias("latest_rate_to_usd"))
+        .select(F.col("fx_currency").alias("latest_fx_currency"), F.col("rate_to_usd").alias("latest_rate_to_usd"))
     )
 
     orders_dedup = deduplicate_latest(orders_valid, ["order_id"], ["updated_ts", "_extract_run_id"])
@@ -255,9 +255,9 @@ def enrich_and_reconcile(
             & (F.col("currency") == F.col("fx_currency")),
             "left",
         )
-        .join(F.broadcast(latest_fx), on=(F.col("currency") == F.col("fx_currency")), how="left")
+        .join(F.broadcast(latest_fx), on=(F.col("currency") == F.col("latest_fx_currency")), how="left")
         .withColumn("effective_rate_to_usd", F.coalesce(F.col("rate_to_usd"), F.col("latest_rate_to_usd")))
-        .drop("fx_date", "fx_currency", "rate_to_usd", "latest_rate_to_usd")
+        .drop("fx_date", "fx_currency", "latest_fx_currency", "rate_to_usd", "latest_rate_to_usd")
     )
 
     missing_fx_rows = orders_with_fx.filter(F.col("effective_rate_to_usd").isNull()).count()
