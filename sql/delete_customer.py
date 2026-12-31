@@ -63,7 +63,7 @@ def main():
     key = get_hmac_key(args.project_id)
     token = hmac.new(key.encode("utf-8"), args.customer_id.encode("utf-8"), hashlib.sha256).hexdigest()
 
-    bq = bigquery.Client(project=args.project_id)
+    bq = bigquery.Client(project=args.project_id, location="us-central1")
     sc = storage.Client(project=args.project_id)
 
     bq_layers = delete_from_bq(bq, args.project_id, args.customer_id, token)
